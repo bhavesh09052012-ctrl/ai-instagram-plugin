@@ -55,7 +55,16 @@ function createAIButton() {
   `;
 
   button.addEventListener('click', function() {
-    chrome.runtime.sendMessage({ action: 'showPopup' });
+    // Extension popups cannot be opened programmatically; show a hint instead
+    const hint = document.createElement('div');
+    hint.style.cssText = `
+      position: fixed; bottom: 85px; right: 20px; z-index: 2147483647;
+      background: #262626; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-family: sans-serif; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    `;
+    hint.textContent = 'Click the AI Instagram icon in your Chrome toolbar to create content!';
+    document.body.appendChild(hint);
+    setTimeout(() => hint.remove(), 3500);
   });
 
   return button;

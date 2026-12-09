@@ -63,7 +63,9 @@ A Chrome extension that uses AI to generate Instagram Stories, Reels scripts, ca
 ai-instagram-plugin/
 ├── manifest.json          # Extension configuration
 ├── popup.html           # Main popup UI
+├── popup.js             # Popup logic
 ├── options.html         # Settings page
+├── options.js           # Settings logic
 ├── content.js           # Content script (injects into Instagram)
 ├── background.js        # Background script (API handling)
 ├── content.css          # Custom styles for Instagram
