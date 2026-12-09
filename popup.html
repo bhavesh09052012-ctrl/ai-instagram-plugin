@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Instagram Creator</title>
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'SF Pro Display', 'SF UI Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      margin-bottom: 15px;
+    }
+
+    .input-group small {
+      color: #666;
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'SF Pro Display', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f09433 0%, #eb4d4b 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(2px);
+      box-shadow: 0 4px 12px rgba(235, 77, 75, 0.4);
+    }
+
+    .btn-secondary {
+      background: #1278d7;
+      color: white;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #1e5bb5;
+      transform: translateY(2px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #667eea;
+      border: 1px solid #667eea;
+    }
+
+    .btn-ghost:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 20px;
+      margin: 10px 0;
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+
+    .features-list {
+      list-style: none;
+      padding: 0;
+      text-align: left;
+      margin-top: 20px;
+    }
+
+    .features-list li {
+      margin: 8px 0;
+      padding: 8px 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .provider-selector {
+      display: flex;
+      gap: 8px;
+      margin: 15px 0;
+    }
+
+    .provider-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .provider-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .api-status {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f8f9fa;
+      display: none;
+    }
+
+    .api-status.ready {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+
+    .api-status.error {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Instagram</h1>
+    <div class="subtitle">Create Stories, Reels & Captions with AI</div>
+    
+    <div id="settingsSection">
+      <div class="section">
+        <div class="section-label">OpenAI API Key</div>
+        <div class="input-group">
+          <input type="password" id="apiKey" placeholder="sk-..." style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px;" required>
+          <small>Get key from openai.com</small>
+        </div>
+        <button class="btn btn-secondary" id="saveKeyBtn">Save Key</button>
+      </div>
+      
+      <div class="api-status" id="apiStatus">
+        <span id="apiStatusText">Ready</span>
+      </div>
+    </div>
+
+    <div id="providerSection" style="display: none;">
+      <div class="section">
+        <div class="section-label">AI Provider</div>
+        <div class="provider-selector">
+          <div class="provider-btn active" data-provider="openai">OpenAI (GPT-4o Mini)</div>
+          <div class="provider-btn" data-provider="google">Google AI (Gemini)</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="featuresSection" style="display: none;">
+      <h3 style="text-align: left; margin-bottom: 15px; color: #333;">Features:</h3>
+      <ul class="features-list">
+        <li>🤖 AI Story Generation</li>
+        <li>📱 AI Reel Scripts</li>
+        <li>📝 Catchy Titles & Captions</li>
+        <li>🏷️ Hashtag Suggestions</li>
+      </ul>
+    </div>
+
+    <div class="section" style="display: none;" id="instagramSection">
+      <div class="section-label">Instagram Connection</div>
+      <button class="btn btn-primary" id="connectInstagramBtn">Connect Instagram</button>
+      <div id="instagramStatus" class="status"></div>
+    </div>
+
+    <div style="margin-top: 25px; width: 100%;">
+      <button class="btn btn-primary" style="background: #1278d7;" id="generateBtn">
+        Generate Content
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Initialize
+    let apiKey = '';
+    let provider = 'openai';
+    let isInstagramConnected = false;
+
+    // DOM Elements
+    const apiKeyInput = document.getElementById('apiKey');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+    const apiStatus = document.getElementById('apiStatus');
+    const apiStatusText = document.getElementById('apiStatusText');
+    const providerSection = document.getElementById('providerSection');
+    const featuresSection = document.getElementById('featuresSection');
+    const instagramSection = document.getElementById('instagramSection');
+    const connectInstagramBtn = document.getElementById('connectInstagramBtn');
+    const instagramStatus = document.getElementById('instagramStatus');
+    const generateBtn = document.getElementById('generateBtn');
+
+    // Save API key
+    saveKeyBtn.addEventListener('click', async function() {
+      apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        showApiStatus('error', 'Please enter an API key');
+        return;
+      }
+
+      // Test the key
+      const openai = new OpenAI({ apiKey: apiKey });
+      try {
+        const test = await openai.models.list();
+        apiKey = apiKeyInput.value; // Save the raw key
+        provider = 'openai';
+        showProviderSection();
+        showApiStatus('ready', 'API Key verified successfully');
+        saveSettings();
+      } catch (error) {
+        showApiStatus('error', 'Invalid API key. Please check and try again.');
+      }
+    });
+
+    // Show provider selection
+    function showProviderSection() {
+      providerSection.style.display = 'block';
+      featuresSection.style.display = 'block';
+      instagramSection.style.display = 'block';
+    }
+
+    // Provider button click
+    document.querySelectorAll('.provider-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.provider-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        provider = this.dataset.provider;
+        showFeaturesSection();
+      });
+    });
+
+    // Show features section
+    function showFeaturesSection() {
+      featuresSection.style.display = 'block';
+    }
+
+    // Connect Instagram
+    connectInstagramBtn.addEventListener('click', function() {
+      chrome.runtime.sendMessage({ action: 'connectInstagram' }, function(response) {
+        if (response && response.status === 'success') {
+          isInstagramConnected = true;
+          instagramStatus.textContent = 'Connected!';
+          instagramStatus.className = 'status success';
+          generateBtn.textContent = 'Post to Instagram';
+          generateBtn.className = 'btn btn-secondary';
+        } else {
+          instagramStatus.textContent = response ? response.message : 'Connection failed';
+          instagramStatus.className = 'status error';
+        }
+      });
+    });
+
+    // Generate content
+    generateBtn.addEventListener('click', function() {
+      const theme = prompt('Enter the theme/topic for your Instagram content:');
+      if (!theme) return;
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating...';
+
+      chrome.runtime.sendMessage({
+        action: provider === 'openai' ? 'generateTitles' : 'generateContent',
+        theme: theme
+      }, function(response) {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Content';
+
+        if (response && response.status === 'success') {
+          if (provider === 'openai' && response.titles) {
+            // Show title suggestions
+            let suggestions = '';
+            response.titles.forEach((title, i) => {
+              suggestions += `${i + 1}. ${title}\n\n`;
+            });
+            const result = prompt('Select a title number or enter custom:', suggestions);
+            if (result && !isNaN(result) && result > 0 && result <= response.titles.length) {
+              const selected = response.titles[result - 1];
+              copyToClipboard(selected);
+              alert(`Title copied: "${selected}"`);
+            } else if (result) {
+              copyToClipboard(result);
+              alert('Custom title copied!');
+            }
+          } else if (response.status === 'success' && response.content) {
+            // Single content result (story or reel)
+            const result = prompt('Save content?', response.content);
+            if (result) copyToClipboard(result);
+          }
+        } else if (response && response.error) {
+          alert('Error: ' + response.error);
+        } else {
+          alert('No response from extension. Please check connection.');
+        }
+      });
+    });
+
+    // Copy to clipboard
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(function() {
+        // Success
+      });
+    }
+
+    // Status helpers
+    function showApiStatus(type, message) {
+      apiStatus.className = `status ${type}`;
+      apiStatusText.textContent = message;
+      apiStatus.style.display = 'block';
+    }
+
+    // Save settings to background
+    function saveSettings() {
+      chrome.storage.local.set({
+        apiKey: apiKey,
+        provider: provider
+      }, function() {
+        console.log('Settings saved');
+      });
+    }
+
+    // Check initial state
+    chrome.storage.local.get(['apiKey', 'provider'], function(result) {
+      if (result.apiKey) {
+        apiKeyInput.value = result.apiKey;
+        saveKeyBtn.click(); // Verify and show UI
+      }
+    });
+  </script>
+</body>
+</html>
